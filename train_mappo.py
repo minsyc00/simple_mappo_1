@@ -122,6 +122,10 @@ def compute_advantage(gamma, lmbda, td_delta):
 # 策略网络(Actor)
 class PolicyNet(torch.nn.Module):
     def __init__(self, state_dim, hidden_dim, action_dim):
+        # PolicyNet(策略网络)
+        # 三层全连接网络(输入层→隐藏层→输出层)
+        # 输出使用softmax转换为动作概率分布
+        # 每个智能体拥有独立的策略网络实例
         super(PolicyNet, self).__init__()
         self.fc1 = torch.nn.Linear(state_dim, hidden_dim)
         self.fc2 = torch.nn.Linear(hidden_dim, hidden_dim)
@@ -135,6 +139,10 @@ class PolicyNet(torch.nn.Module):
 # 输入: 所有智能体的状态拼接 (team_size * state_dim)
 # 输出: 对每个智能体的价值估计 (team_size维向量)
 class CentralValueNet(torch.nn.Module):
+    # CentralValueNet(中央价值网络)
+    # 输入是所有智能体状态的拼接
+    # 输出为每个智能体的价值估计(团队大小维向量)
+    # 共享的全局critic设计
     def __init__(self, total_state_dim, hidden_dim, team_size):
         super(CentralValueNet, self).__init__()
         self.fc1 = torch.nn.Linear(total_state_dim, hidden_dim)
@@ -182,6 +190,7 @@ class MAPPO:
         if os.path.exists(critic_path):
             self.critic.load_state_dict(torch.load(critic_path))
 
+    # take_action()：各智能体基于当前策略采样动作
     def take_action(self, state_per_agent):
         # state_per_agent: list of shape [team_size, state_dim]
         actions = []
@@ -196,6 +205,10 @@ class MAPPO:
         return actions, action_probs
 
     def update(self, transition_dicts, state_dim):
+        # update()：执行PPO算法更新
+        # 计算优势函数(GAE)
+        # 更新critic网络(最小化TD误差)
+        # 更新actor网络(PPO裁剪目标函数)
 
         # 拼接所有智能体的数据，用于全局critic
         # 首先统一长度T，假设所有智能体长度相同（因为同步环境步）

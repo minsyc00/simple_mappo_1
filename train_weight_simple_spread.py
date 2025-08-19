@@ -131,6 +131,13 @@ def compute_advantage(gamma, lmbda, td_delta):
 
 # 策略网络(Actor)
 class PolicyNet(torch.nn.Module):
+    # PolicyNet(策略网络)
+    # 三层全连接网络结构：
+    # 输入层：state_dim → hidden_dim
+    # 隐藏层：hidden_dim → hidden_dim
+    # 输出层：hidden_dim → action_dim
+    # 使用ReLU激活函数
+    # 输出层通过softmax转换为动作概率分布
     def __init__(self, state_dim, hidden_dim, action_dim):
         super(PolicyNet, self).__init__()
         self.fc1 = torch.nn.Linear(state_dim, hidden_dim)
@@ -145,6 +152,10 @@ class PolicyNet(torch.nn.Module):
 # 输入: 所有智能体的状态拼接 (team_size * state_dim)
 # 输出: 对每个智能体的价值估计 (team_size维向量)
 class CentralValueNet(torch.nn.Module):
+    # CentralValueNet(中央价值网络)
+    # 输入是所有智能体状态的拼接(team_size * state_dim)
+    # 同样采用三层全连接结构
+    # 输出为每个智能体的价值估计(team_size维向量)
     def __init__(self, total_state_dim, hidden_dim, team_size):
         super(CentralValueNet, self).__init__()
         self.fc1 = torch.nn.Linear(total_state_dim, hidden_dim)
@@ -196,6 +207,8 @@ class MAPPO:
             self.critic.load_state_dict(torch.load(critic_path))
 
     def take_action(self, state_per_agent):
+        # 每个智能体基于当前策略采样动作
+        # 返回动作和动作概率分布
         actions = []
         action_probs = []
         for i, actor in enumerate(self.actors):
